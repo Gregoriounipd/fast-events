@@ -6,30 +6,34 @@
 <title>Adori Events – Il tuo evento</title>
 <meta name="robots" content="noindex">
 <style>
+  /* Colori Adori: crema, oro e blu navy (dal logo) */
   :root {
-    --bg: #faf7f4; --card: #ffffff; --ink: #2a2522; --muted: #6f6660; --line: #e6dfd8;
-    --accent: #b5547a; --accent-ink: #ffffff; --ok: #2f7d4f; --warn-bg: #fff4d6; --warn-ink: #6b4a00;
-    --err-bg: #fde8e8; --err-ink: #9b1c1c; --soft: #f4ece6;
+    --bg: #fbf3e6; --card: #fffdf8; --ink: #282828; --muted: #6b6256; --line: #e6d4b8;
+    --accent: #123b6e; --accent-ink: #ffffff; --gold: #d1a133; --gold-ink: #282828;
+    --ok: #2f7d4f; --warn-bg: #fbebc4; --warn-ink: #5c4300;
+    --err-bg: #fde8e8; --err-ink: #9b1c1c; --soft: #f7e6cf;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #181514; --card: #221f1d; --ink: #f1ebe6; --muted: #aaa09a; --line: #3a3532;
-      --accent: #d9779c; --accent-ink: #1b1214; --ok: #6cc28c; --warn-bg: #3a3014; --warn-ink: #f3d98a;
-      --err-bg: #3d1d1d; --err-ink: #f4b4b4; --soft: #2b2724;
+      --bg: #0e1b2e; --card: #15263f; --ink: #f7e6cf; --muted: #a9b3c3; --line: #2b3e5c;
+      --accent: #d9ae45; --accent-ink: #14213a; --gold: #d9ae45; --gold-ink: #14213a;
+      --ok: #6cc28c; --warn-bg: #3a3014; --warn-ink: #f3d98a;
+      --err-bg: #3d1d1d; --err-ink: #f4b4b4; --soft: #1c3050;
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
     font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
-  h1 { font-size: 1.7rem; margin: 8px 0 4px; }
+  h1 { font-size: 1.7rem; margin: 8px 0 4px; color: var(--accent); }
+  h1::after { content: ''; display: block; width: 56px; height: 4px; border-radius: 4px; background: var(--gold); margin-top: 8px; }
   h2 { font-size: 1.2rem; margin: 0 0 12px; }
   .sub { color: var(--muted); margin: 0 0 16px; }
   section { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
     padding: 18px; margin: 16px 0; }
   .avviso { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
-  label.campo { display: block; margin: 0 0 14px; font-weight: 600; }
-  label.campo small { display: block; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  label.campo, div.campo { display: block; margin: 0 0 14px; font-weight: 600; }
+  label.campo small, div.campo small { display: block; font-weight: 400; color: var(--muted); margin-top: 2px; }
   input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], textarea {
     width: 100%; margin-top: 6px; padding: 10px 12px; font: inherit; color: var(--ink);
     background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
@@ -74,7 +78,7 @@
   fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; padding: 6px 8px 8px; }
   legend { font-weight: 700; padding: 0 6px; }
   .badge { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
-    background: var(--accent); color: var(--accent-ink); border-radius: 99px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+    background: var(--gold); color: var(--gold-ink); border-radius: 99px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
   .nota { color: var(--muted); font-size: .9rem; margin: 2px 6px 6px; }
 
   .conferma { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 16px; font-weight: 600; }
@@ -139,7 +143,7 @@
 
       <section>
         <h2>Cibo</h2>
-        <p class="nota">I prodotti gourmet si sbloccano dai 10 € a persona.</p>
+        <p class="nota" id="notaSblocco"></p>
         <div class="contatori" id="contatori"></div>
         <div id="cibo"></div>
       </section>
@@ -252,6 +256,7 @@ function avvia(CFG) {
   }
   function puoAggiungere(cat) {
     var s = stato(); if (s.tipo !== 'ok') return false;
+    if (s.fascia.da < minCat(cat)) return false;
     var k = sel[cat].length;
     if (k + 1 > maxPerTipo(s.ospiti)) return false;
     var c = conta(), inc = (perGusto || k === 0) ? 1 : 0;
@@ -268,11 +273,24 @@ function avvia(CFG) {
     if (c.n + c.g > f.maxTotale) e.push('Hai superato il totale di referenze consentite dalla tua fascia.');
     Object.keys(sel).forEach(function (cat) {
       if (sel[cat].length > maxPerTipo(s.ospiti)) e.push(cat + ': troppi gusti per il numero di ospiti.');
+      if (sel[cat].length && s.fascia.da < minCat(cat)) e.push(cat + ': disponibile dai ' + minCat(cat) + ' € a persona. Toglila dalle tue scelte.');
     });
     return e;
   }
 
+  /* ---- categorie che si sbloccano con la fascia ---- */
+  function minCat(cat) { return (CFG.minCategoria || {})[cat] || 0; }
+  var gourmetDa = 0;
+  CFG.fasce.forEach(function (f) { if (!gourmetDa && f.maxGourmet > 0) gourmetDa = f.da; });
+  function sbloccoDa(cat) { return Math.max(minCat(cat), isGourmet(cat) ? gourmetDa : 0); }
+
   /* ---- costruzione pagina ---- */
+  (function () {
+    var mm = Object.keys(CFG.minCategoria || {}).map(function (c) { return CFG.minCategoria[c]; });
+    var t = 'I prodotti gourmet si sbloccano dai ' + gourmetDa + ' € a persona';
+    if (mm.length) t += ', le monoporzioni dai ' + Math.min.apply(null, mm) + ' €';
+    $('notaSblocco').textContent = t + '.';
+  })();
   $('hOspiti').textContent = 'Da ' + CFG.ospitiMin + ' a ' + CFG.ospitiMax + ' persone. Usa i pulsanti − e + oppure scrivi il numero.';
   $('hCitta').textContent = CFG.testoCitta;
   $('hBudget').textContent = CFG.testoBudget;
@@ -291,6 +309,7 @@ function avvia(CFG) {
     var leg = el('legend', { text: cat });
     if (isGourmet(cat)) leg.appendChild(el('span', { class: 'badge', text: 'gourmet' }));
     var fs = el('fieldset', {}, leg);
+    var lock = el('p', { class: 'nota', 'data-lock': cat }); lock.hidden = true; fs.appendChild(lock);
     CFG.menu[cat].forEach(function (g) {
       var inp = el('input', { type: 'checkbox', 'data-cat': cat, value: g });
       inp.addEventListener('change', function () {
@@ -352,6 +371,13 @@ function avvia(CFG) {
     } else {
       cont.appendChild(el('span', { text: 'Compila ospiti e budget per scegliere i prodotti.' }));
     }
+
+    Array.prototype.forEach.call(document.querySelectorAll('#cibo p[data-lock]'), function (p) {
+      var cat = p.getAttribute('data-lock'), m = sbloccoDa(cat);
+      var bloccata = m > 0 && s.tipo === 'ok' && s.fascia.da < m;
+      p.hidden = !bloccata;
+      p.textContent = bloccata ? '🔒 Disponibile dai ' + m + ' € a persona.' : '';
+    });
 
     var tutti = document.querySelectorAll('#cibo input[type=checkbox]');
     Array.prototype.forEach.call(tutti, function (inp) {
