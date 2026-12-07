@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adori Events – Il tuo evento</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg: #faf7f4; --card: #ffffff; --ink: #2a2522; --muted: #6f6660; --line: #e6dfd8;
+    --accent: #b5547a; --accent-ink: #ffffff; --ok: #2f7d4f; --warn-bg: #fff4d6; --warn-ink: #6b4a00;
+    --err-bg: #fde8e8; --err-ink: #9b1c1c; --soft: #f4ece6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #181514; --card: #221f1d; --ink: #f1ebe6; --muted: #aaa09a; --line: #3a3532;
+      --accent: #d9779c; --accent-ink: #1b1214; --ok: #6cc28c; --warn-bg: #3a3014; --warn-ink: #f3d98a;
+      --err-bg: #3d1d1d; --err-ink: #f4b4b4; --soft: #2b2724;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.7rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.2rem; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; margin: 16px 0; }
+  .avviso { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  label.campo { display: block; margin: 0 0 14px; font-weight: 600; }
+  label.campo small { display: block; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], textarea {
+    width: 100%; margin-top: 6px; padding: 10px 12px; font: inherit; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .riga { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  @media (max-width: 560px) { .riga { grid-template-columns: 1fr; } }
+
+  .stepper { display: flex; align-items: stretch; margin-top: 6px; }
+  .stepper input { margin: 0; border-radius: 0; text-align: center; font-weight: 700; font-size: 1.1rem; min-width: 0; }
+  .stepper button { flex: none; width: 52px; font: inherit; font-size: 1.4rem; font-weight: 700; cursor: pointer;
+    background: var(--soft); color: var(--ink); border: 1px solid var(--line); }
+  .stepper button:first-child { border-radius: 10px 0 0 10px; border-right: 0; }
+  .stepper button:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+  .stepper button:active { background: var(--accent); color: var(--accent-ink); }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper input { -moz-appearance: textfield; }
+  .msg { color: var(--err-ink); background: var(--err-bg); border-radius: 8px; padding: 6px 10px; margin-top: 6px; font-weight: 600; font-size: .92rem; }
+  .riepilogo { background: var(--soft); border-radius: 12px; padding: 12px 14px; margin: 8px 0 14px; }
+  .riepilogo b { color: var(--accent); }
+  .fascia { border-radius: 12px; padding: 12px 14px; background: var(--soft); margin-top: 4px; }
+  .fascia b { color: var(--accent); }
+  .fascia.stop { background: var(--err-bg); color: var(--err-ink); }
+  .fascia.stop b { color: inherit; }
+
+  .opzione { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border-radius: 10px;
+    border: 1px solid transparent; cursor: pointer; }
+  .opzione:hover { background: var(--soft); }
+  .opzione input { margin-top: 4px; accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+  .opzione.off { opacity: .45; cursor: not-allowed; }
+  .opzione.off:hover { background: none; }
+  .archi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .arco { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--bg); }
+  .arco:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .arco img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .arco .nome { display: flex; gap: 8px; padding: 10px 12px; align-items: flex-start; }
+  .arco input { accent-color: var(--accent); margin-top: 4px; }
+
+  .contatori { position: sticky; top: 0; z-index: 5; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .95rem; }
+  .contatori span b { color: var(--accent); }
+  fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; padding: 6px 8px 8px; }
+  legend { font-weight: 700; padding: 0 6px; }
+  .badge { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    background: var(--accent); color: var(--accent-ink); border-radius: 99px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+  .nota { color: var(--muted); font-size: .9rem; margin: 2px 6px 6px; }
+
+  .conferma { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 16px; font-weight: 600; }
+  .conferma input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+  #errori { background: var(--err-bg); color: var(--err-ink); border-radius: 12px; padding: 12px 16px; margin: 0 0 14px; }
+  #errori ul { margin: 6px 0 0; padding-left: 20px; }
+  button.invia { width: 100%; font: inherit; font-weight: 700; padding: 14px; border: 0; border-radius: 12px;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  button.invia:disabled { opacity: .5; cursor: not-allowed; }
+  #grazie { text-align: center; padding: 40px 10px; }
+  #grazie .big { font-size: 3rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div id="caricamento" class="avviso">Sto caricando il modulo…</div>
+  <div id="modulo" hidden>
+    <h1>Adori Events</h1>
+    <p class="sub">Scegli colori, arco, cibo e drink del tuo evento. Ci serve almeno 30 giorni prima della festa.</p>
+    <div class="avviso">⚠️ <b>Attenzione:</b> una volta inviato, l'ordine <b>non è più modificabile</b>. Controlla bene prima di inviare.</div>
+
+    <form id="f" novalidate autocomplete="on">
+
+      <section>
+        <h2>I tuoi dati</h2>
+        <div class="riga">
+          <label class="campo">Nome e cognome<input type="text" id="nome" autocomplete="name"></label>
+          <label class="campo">Telefono<input type="tel" id="tel" autocomplete="tel"></label>
+        </div>
+        <div class="riga">
+          <label class="campo">Email<input type="email" id="email" autocomplete="email"></label>
+          <label class="campo">Data dell'evento<input type="date" id="data"></label>
+        </div>
+        <div class="riga">
+          <label class="campo">Numero preventivo
+            <small>Il numero che ti è stato comunicato da Adori Events. Serve per identificare il tuo ordine.</small>
+            <input type="text" id="preventivo"></label>
+          <label class="campo">Città in cui si svolge l'evento
+            <small id="hCitta"></small>
+            <input type="text" id="citta"></label>
+        </div>
+        <div class="riga">
+          <div class="campo">Numero di ospiti
+            <small id="hOspiti"></small>
+            <div class="stepper" data-for="ospiti"><button type="button" aria-label="Meno ospiti">−</button><input type="number" id="ospiti" inputmode="numeric"><button type="button" aria-label="Più ospiti">+</button></div><div class="msg" id="msgOspiti" hidden></div></div>
+          <label class="campo">Budget catering totale (€)
+            <small id="hBudget"></small>
+            <input type="text" id="budget" inputmode="decimal"></label>
+        </div>
+        <div class="fascia" id="fascia"></div>
+      </section>
+
+      <section>
+        <h2>Allestimento</h2>
+        <label class="campo">Colore o colori che vuoi per la festa e l'allestimento
+          <small>Abito, palloncini, fiori... Scrivi pure più colori, ad esempio: rosa cipria, oro e bianco.</small>
+          <textarea id="colori"></textarea></label>
+        <p style="font-weight:600;margin:16px 0 8px">Che tipo di arco vuoi?</p>
+        <div class="archi" id="archi"></div>
+      </section>
+
+      <section>
+        <h2>Cibo</h2>
+        <p class="nota">I prodotti gourmet si sbloccano dai 10 € a persona.</p>
+        <div class="contatori" id="contatori"></div>
+        <div id="cibo"></div>
+      </section>
+
+      <section>
+        <h2>Drink</h2>
+        <p class="nota" id="notaDrink"></p>
+        <div id="drink"></div>
+      </section>
+
+      <section>
+        <h2>Ultime cose</h2>
+        <div class="campo">Numero di celiaci o intolleranti
+          <small>Se non ce ne sono, lascia 0.</small>
+          <div class="stepper" data-for="celiaci"><button type="button" aria-label="Meno celiaci">−</button><input type="number" id="celiaci" inputmode="numeric" value="0"><button type="button" aria-label="Più celiaci">+</button></div><div class="msg" id="msgCeliaci" hidden></div></div>
+        <label class="campo">Allergie o intolleranze
+          <small>Indica quali (ad esempio glutine, lattosio, frutta secca).</small>
+          <textarea id="allergie"></textarea></label>
+        <label class="campo">Note o richieste particolari<textarea id="note"></textarea></label>
+      </section>
+
+      <input type="text" id="sito" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <div class="riepilogo" id="riepilogo"></div>
+      <label class="conferma"><input type="checkbox" id="ok">
+        <span>Ho controllato le mie scelte e so che, una volta inviato, l'ordine non è più modificabile.</span></label>
+      <div id="errori" hidden></div>
+      <button type="submit" class="invia" id="invia" disabled>Invia ordine</button>
+    </form>
+  </div>
+
+  <div id="grazie" hidden>
+    <div class="big">💛</div>
+    <h1>Grazie!</h1>
+    <p>Abbiamo ricevuto le tue scelte e avvisiamo subito i fornitori.<br>
+       Ti abbiamo mandato un'email di riepilogo. Ricorda: l'ordine non è più modificabile.</p>
+  </div>
+</main>
+
+<script>
+// Incolla qui l'URL dell'applicazione web di Apps Script (quello che finisce con /exec)
+var API_URL = 'https://script.google.com/macros/s/AKfycbztpyb_-tdM9MSFqmo5HYGd3FAhpyjsAK-o3Gr7xeyGdst3T4g2w9nNrw4rksOJdbnj/exec';
+
+var RID = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
+
+function caricaConfig() {
+  var box = document.getElementById('caricamento');
+  box.hidden = false; box.textContent = 'Sto caricando il modulo…';
+  fetch(API_URL)
+    .then(function (r) { return r.json(); })
+    .then(function (cfg) {
+      box.hidden = true;
+      document.getElementById('modulo').hidden = false;
+      avvia(cfg);
+    })
+    .catch(function () {
+      box.innerHTML = '';
+      box.appendChild(document.createTextNode('Non riesco a caricare il modulo. Controlla la connessione e '));
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'riprova'; b.style.cssText = 'font:inherit;font-weight:700;cursor:pointer';
+      b.onclick = caricaConfig;
+      box.appendChild(b); box.appendChild(document.createTextNode('.'));
+    });
+}
+
+function avvia(CFG) {
+  var $ = function (id) { return document.getElementById(id); };
+  var sel = {};            // categoria -> array di gusti scelti
+  var drinkSel = [];
+  var arcoSel = '';
+
+  function el(tag, attrs) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) e.appendChild(arguments[i]);
+    return e;
+  }
+  function eur(n) { return (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '').replace('.', ','); }
+  function parseImporto(v) {
+    var s = String(v == null ? '' : v).replace(/[€\s]/g, '');
+    if (!s) return NaN;
+    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+  function isGourmet(cat) { return CFG.gourmet.indexOf(cat) > -1; }
+  var perGusto = CFG.riferimento === 'gusto';
+  var unita = perGusto ? 'gusti' : 'tipi di prodotto';
+
+  /* ---- fascia in base a ospiti e budget ---- */
+  function stato() {
+    var o = parseInt($('ospiti').value, 10), b = parseImporto($('budget').value);
+    if (!(o >= 1) || !(b > 0)) return { tipo: 'vuoto' };
+    var pp = Math.round(b / o * 100) / 100, t = null;
+    CFG.fasce.forEach(function (f) { if (pp >= f.da) t = f; });
+    return t ? { tipo: 'ok', pp: pp, fascia: t, ospiti: o } : { tipo: 'basso', pp: pp };
+  }
+  function maxPerTipo(o) { return Math.max(1, Math.floor(o / CFG.pezziMin)); }
+
+  function conta() {
+    var n = 0, g = 0;
+    Object.keys(sel).forEach(function (c) {
+      var k = sel[c].length; if (!k) return;
+      var u = perGusto ? k : 1;
+      if (isGourmet(c)) g += u; else n += u;
+    });
+    return { n: n, g: g };
+  }
+  function puoAggiungere(cat) {
+    var s = stato(); if (s.tipo !== 'ok') return false;
+    var k = sel[cat].length;
+    if (k + 1 > maxPerTipo(s.ospiti)) return false;
+    var c = conta(), inc = (perGusto || k === 0) ? 1 : 0;
+    var nn = c.n + (isGourmet(cat) ? 0 : inc), gg = c.g + (isGourmet(cat) ? inc : 0);
+    var f = s.fascia;
+    return nn <= f.maxNormali && gg <= f.maxGourmet && nn + gg <= f.maxTotale;
+  }
+  function erroriCibo() {
+    var s = stato(), e = [];
+    if (s.tipo !== 'ok') return e;
+    var c = conta(), f = s.fascia;
+    if (c.n > f.maxNormali) e.push('Hai scelto troppe referenze per la tua fascia: togli qualche prodotto dal cibo.');
+    if (c.g > f.maxGourmet) e.push('Hai scelto troppi prodotti gourmet per la tua fascia: togline qualcuno.');
+    if (c.n + c.g > f.maxTotale) e.push('Hai superato il totale di referenze consentite dalla tua fascia.');
+    Object.keys(sel).forEach(function (cat) {
+      if (sel[cat].length > maxPerTipo(s.ospiti)) e.push(cat + ': troppi gusti per il numero di ospiti.');
+    });
+    return e;
+  }
+
+  /* ---- costruzione pagina ---- */
+  $('hOspiti').textContent = 'Da ' + CFG.ospitiMin + ' a ' + CFG.ospitiMax + ' persone. Usa i pulsanti − e + oppure scrivi il numero.';
+  $('hCitta').textContent = CFG.testoCitta;
+  $('hBudget').textContent = CFG.testoBudget;
+
+  CFG.archi.forEach(function (a) {
+    var inp = el('input', { type: 'radio', name: 'arco', value: a.nome });
+    inp.addEventListener('change', function () { arcoSel = a.nome; aggiorna(); });
+    var box = el('label', { class: 'arco' },
+      a.foto ? el('img', { src: a.foto, alt: a.nome, loading: 'lazy' }) : null,
+      el('span', { class: 'nome' }, inp, el('span', { text: a.nome })));
+    $('archi').appendChild(box);
+  });
+
+  Object.keys(CFG.menu).forEach(function (cat) {
+    sel[cat] = [];
+    var leg = el('legend', { text: cat });
+    if (isGourmet(cat)) leg.appendChild(el('span', { class: 'badge', text: 'gourmet' }));
+    var fs = el('fieldset', {}, leg);
+    CFG.menu[cat].forEach(function (g) {
+      var inp = el('input', { type: 'checkbox', 'data-cat': cat, value: g });
+      inp.addEventListener('change', function () {
+        var i = sel[cat].indexOf(g);
+        if (inp.checked && i < 0) sel[cat].push(g);
+        if (!inp.checked && i > -1) sel[cat].splice(i, 1);
+        aggiorna();
+      });
+      fs.appendChild(el('label', { class: 'opzione' }, inp, el('span', { text: g })));
+    });
+    $('cibo').appendChild(fs);
+  });
+
+  $('notaDrink').textContent = 'Scegli fino a ' + CFG.maxDrink + ' drink per la serata.';
+  CFG.drinks.forEach(function (d) {
+    var inp = el('input', { type: 'checkbox', value: d, 'data-drink': '1' });
+    inp.addEventListener('change', function () {
+      var i = drinkSel.indexOf(d);
+      if (inp.checked && i < 0) drinkSel.push(d);
+      if (!inp.checked && i > -1) drinkSel.splice(i, 1);
+      aggiorna();
+    });
+    $('drink').appendChild(el('label', { class: 'opzione' }, inp, el('span', { text: d })));
+  });
+
+  /* ---- aggiornamento in tempo reale ---- */
+  function aggiorna() {
+    var s = stato(), box = $('fascia'), cont = $('contatori');
+    box.className = 'fascia';
+    if (s.tipo === 'vuoto') {
+      box.textContent = 'Inserisci numero di ospiti e budget totale: ti diciamo subito quanti prodotti puoi scegliere.';
+    } else if (s.tipo === 'basso') {
+      box.className = 'fascia stop';
+      box.innerHTML = '';
+      box.appendChild(document.createTextNode('Con questo budget (' + eur(s.pp) + ' € a persona) non rientri nelle fasce standard del catering. Contattaci al numero aziendale e ti aiutiamo.'));
+    } else {
+      var f = s.fascia;
+      box.innerHTML = '';
+      box.appendChild(document.createTextNode('Il tuo budget è di '));
+      box.appendChild(el('b', { text: eur(s.pp) + ' € a persona' }));
+      box.appendChild(document.createTextNode(' (fascia ' + f.da + ' €): puoi scegliere fino a '));
+      box.appendChild(el('b', { text: f.maxNormali + ' ' + unita }));
+      if (f.maxGourmet > 0) {
+        box.appendChild(document.createTextNode(' e fino a '));
+        box.appendChild(el('b', { text: f.maxGourmet + ' gourmet' }));
+        box.appendChild(document.createTextNode(' (' + f.maxTotale + ' in totale)'));
+      } else {
+        box.appendChild(document.createTextNode(', senza gourmet'));
+      }
+      box.appendChild(document.createTextNode('. Con ' + s.ospiti + ' ospiti, al massimo ' + maxPerTipo(s.ospiti) + ' gust' + (maxPerTipo(s.ospiti) === 1 ? 'o' : 'i') + ' per tipo.'));
+    }
+
+    var c = conta();
+    cont.innerHTML = '';
+    if (s.tipo === 'ok') {
+      cont.appendChild(el('span', {}, document.createTextNode('Scelti: '), el('b', { text: c.n + ' / ' + s.fascia.maxNormali }), document.createTextNode(' ' + unita)));
+      if (s.fascia.maxGourmet > 0)
+        cont.appendChild(el('span', {}, document.createTextNode('Gourmet: '), el('b', { text: c.g + ' / ' + s.fascia.maxGourmet })));
+    } else {
+      cont.appendChild(el('span', { text: 'Compila ospiti e budget per scegliere i prodotti.' }));
+    }
+
+    var tutti = document.querySelectorAll('#cibo input[type=checkbox]');
+    Array.prototype.forEach.call(tutti, function (inp) {
+      var cat = inp.getAttribute('data-cat');
+      var off = !inp.checked && !puoAggiungere(cat);
+      inp.disabled = off;
+      inp.parentNode.className = 'opzione' + (off ? ' off' : '');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#drink input'), function (inp) {
+      var off = !inp.checked && drinkSel.length >= CFG.maxDrink;
+      inp.disabled = off;
+      inp.parentNode.className = 'opzione' + (off ? ' off' : '');
+    });
+    var r = $('riepilogo'), o = parseInt($('ospiti').value, 10), ce = parseInt($('celiaci').value, 10);
+    r.innerHTML = '';
+    r.appendChild(el('b', { text: 'Controlla i numeri prima di inviare' }));
+    var righe = [
+      (o >= 1 ? o + ' ospiti' : 'Ospiti: da inserire') + (ce >= 0 ? ', di cui ' + ce + ' celiaci o intolleranti' : ''),
+      s.tipo === 'vuoto' ? 'Budget: da inserire' : 'Budget catering ' + eur(parseImporto($('budget').value)) + ' €' + (s.pp ? ' = ' + eur(s.pp) + ' € a persona' : '')
+    ];
+    righe.forEach(function (t) { r.appendChild(el('div', { text: t })); });
+    $('invia').disabled = !$('ok').checked;
+  }
+
+  function limiti(id) {
+    if (id === 'ospiti') return { min: CFG.ospitiMin, max: CFG.ospitiMax };
+    var o = parseInt($('ospiti').value, 10);
+    return { min: 0, max: (o >= CFG.ospitiMin ? o : CFG.ospitiMax) };   // celiaci: al massimo quanti gli ospiti
+  }
+  function fissa(id) {          // se il numero è fuori dai limiti, svuota il campo e spiega
+    var inp = $(id), v = parseInt(inp.value, 10), l = limiti(id);
+    var msg = $(id === 'ospiti' ? 'msgOspiti' : 'msgCeliaci');
+    msg.hidden = true;
+    if (inp.value === '') return;
+    if (!(v >= l.min && v <= l.max)) {
+      msg.textContent = id === 'ospiti'
+        ? 'Hai scritto ' + inp.value + ': il numero di ospiti deve essere tra ' + l.min + ' e ' + l.max + '. Riscrivilo.'
+        : 'Hai scritto ' + inp.value + ': i celiaci o intolleranti possono essere da 0 a ' + l.max + '. Riscrivilo.';
+      msg.hidden = false;
+      inp.value = '';
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.stepper'), function (box) {
+    var id = box.getAttribute('data-for'), inp = $(id), bt = box.querySelectorAll('button');
+    function passo(dir) {
+      var v = parseInt(inp.value, 10), l = limiti(id);
+      if (!(v >= 0)) v = (dir > 0 ? l.min - 1 : l.min + 1);
+      v = Math.min(l.max, Math.max(l.min, v + dir));
+      inp.value = v; $(id === 'ospiti' ? 'msgOspiti' : 'msgCeliaci').hidden = true; aggiorna();
+    }
+    bt[0].addEventListener('click', function () { passo(-1); });
+    bt[1].addEventListener('click', function () { passo(1); });
+    inp.addEventListener('change', function () { fissa(id); fissa('celiaci'); aggiorna(); });
+  });
+  $('ospiti').addEventListener('change', function () { fissa('celiaci'); aggiorna(); });
+  ['ospiti', 'budget', 'celiaci', 'data'].forEach(function (id) { $(id).addEventListener('input', aggiorna); });
+  $('ok').addEventListener('change', aggiorna);
+
+  /* ---- invio ---- */
+  function mostraErrori(lista) {
+    var box = $('errori');
+    box.hidden = !lista.length;
+    box.innerHTML = '';
+    if (!lista.length) return;
+    box.appendChild(el('b', { text: 'Controlla questi punti:' }));
+    var ul = el('ul');
+    lista.forEach(function (t) { ul.appendChild(el('li', { text: t })); });
+    box.appendChild(ul);
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var d = {
+      nome: $('nome').value, tel: $('tel').value, email: $('email').value, data: $('data').value,
+      preventivo: $('preventivo').value, citta: $('citta').value, ospiti: $('ospiti').value,
+      budget: $('budget').value, colori: $('colori').value, arco: arcoSel, cibo: sel, drink: drinkSel,
+      celiaci: $('celiaci').value, allergie: $('allergie').value, note: $('note').value
+    };
+    var e = [], vuoto = function (v) { return !String(v || '').trim(); };
+    if (vuoto(d.nome)) e.push('Inserisci nome e cognome.');
+    if (vuoto(d.tel)) e.push('Inserisci il telefono.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) e.push('Inserisci un’email valida.');
+    if (!d.data) e.push('Inserisci la data dell’evento.');
+    if (vuoto(d.preventivo)) e.push('Inserisci il numero del preventivo.');
+    if (vuoto(d.citta)) e.push('Inserisci la città dell’evento.');
+    var oo = parseInt(d.ospiti, 10), cc = parseInt(d.celiaci, 10);
+    if (!(oo >= CFG.ospitiMin && oo <= CFG.ospitiMax)) e.push('Il numero di ospiti deve essere tra ' + CFG.ospitiMin + ' e ' + CFG.ospitiMax + '.');
+    else if (cc > oo) e.push('I celiaci o intolleranti non possono essere più degli ospiti.');
+    if (!(parseImporto(d.budget) > 0)) e.push('Inserisci il budget totale del catering.');
+    if (vuoto(d.colori)) e.push('Scrivi i colori che desideri.');
+    if (!d.arco) e.push('Scegli il tipo di arco (o "Nessun arco").');
+    if (stato().tipo === 'basso') e.push('Il budget a persona è sotto la prima fascia: contattaci al numero aziendale.');
+    if (!conta().n && !conta().g) e.push('Scegli almeno un prodotto dal catering.');
+    erroriCibo().forEach(function (x) { e.push(x); });
+    if (!d.drink.length) e.push('Scegli almeno un drink.');
+    if (!(cc >= 0)) e.push('Indica il numero di celiaci o intolleranti (0 se non ce ne sono).');
+    mostraErrori(e);
+    if (e.length) return;
+
+    $('invia').disabled = true; $('invia').textContent = 'Invio in corso…';
+    d.rid = RID; d.hp = $('sito').value;
+    function riprova() { $('invia').disabled = false; $('invia').textContent = 'Invia ordine'; }
+    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r && r.ok) { $('modulo').hidden = true; $('grazie').hidden = false; window.scrollTo(0, 0); }
+        else { mostraErrori((r && r.errori) || ['Qualcosa non ha funzionato.']); riprova(); }
+      })
+      .catch(function () {
+        mostraErrori(['Non siamo riusciti a inviare l’ordine. Riprova tra qualche minuto o contattaci al numero aziendale.']);
+        riprova();
+      });
+  });
+
+  try { $('data').min = new Date().toISOString().slice(0, 10); } catch (x) {}
+  aggiorna();
+}
+
+caricaConfig();
+</script>
+</body>
+</html>
