@@ -1,380 +1,178 @@
-"use client";
-
-import { useState } from 'react';
-import Link from 'next/link';
+import { Gem, Handshake, Palette, Zap, Heart, Target, MessageCircle } from 'lucide-react';
 import Header from '../components/Header';
+import Footer from '../components/Footer';
+import PageHero from '../components/PageHero';
+import Reveal from '../components/Reveal';
+import { QuoteButton } from '../components/QuoteModal';
+import { whatsappLink } from '../lib/contact';
 
-// FORM POPUP MOBILE-FRIENDLY (copiato dalla home)
-function ContactModal({ isOpen, onClose }) {
-  const [formData, setFormData] = useState({
-    nome: '',
-    email: '',
-    telefono: '',
-    tipoEvento: 'Laurea',
-    budget: '',
-    messaggio: ''
-  });
+export const metadata = {
+  title: 'Chi siamo - Adori Events',
+  description:
+    'Un team giovane con esperienza nell’organizzazione di eventi: scopri chi c’è dietro Adori Events e come lavoriamo.',
+  alternates: { canonical: '/chi-siamo' },
+};
 
-  const handleSubmit = async () => {
-    try {
-      const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdlZEv6k-vgrV3yVwZsaIiLUYqwLsffPrPASZqmAXzn090Ukw/formResponse';
-      const formDataToSend = new FormData();
-      formDataToSend.append('entry.1293752853', formData.nome);
-      formDataToSend.append('entry.1222330538', formData.email);
-      formDataToSend.append('entry.996676258', formData.telefono);
-      formDataToSend.append('entry.417819852', formData.utente);
-      formDataToSend.append('entry.1185668983', formData.tipoEvento);
-      formDataToSend.append('entry.984905371', formData.budget);
-      formDataToSend.append('entry.811715166', formData.messaggio);
+const valori = [
+  {
+    icon: Gem,
+    title: 'Qualità',
+    text: 'Curiamo ogni dettaglio con la massima attenzione, perché il tuo evento merita solo il meglio.',
+  },
+  {
+    icon: Handshake,
+    title: 'Affidabilità',
+    text: 'Dalla prima consulenza al giorno dell’evento, siamo sempre al tuo fianco.',
+  },
+  {
+    icon: Palette,
+    title: 'Creatività',
+    text: 'Trasformiamo le tue idee in realtà con soluzioni originali e personalizzate.',
+  },
+  {
+    icon: Zap,
+    title: 'Dinamicità',
+    text: 'Siamo un team giovane, veloce e sempre pronto a trovare la soluzione giusta.',
+  },
+  {
+    icon: Heart,
+    title: 'Passione',
+    text: 'Amiamo quello che facciamo e si vede in ogni evento che organizziamo.',
+  },
+  {
+    icon: Target,
+    title: 'Esperienza',
+    text: 'Anni di eventi di successo ci hanno insegnato come rendere speciale ogni occasione.',
+  },
+];
 
-      await fetch(GOOGLE_FORM_URL, {
-        method: 'POST',
-        body: formDataToSend,
-        mode: 'no-cors',
-      });
-
-      console.log('Form inviato con successo!', formData);
-      alert('✅ Richiesta inviata! Ti contatteremo entro 24 ore.');
-      onClose();
-      setFormData({
-        nome: '',
-        email: '',
-        telefono: '',
-        utente: '',
-        tipoEvento: 'Laurea',
-        budget: '',
-        messaggio: ''
-      });
-    } catch (error) {
-      console.error('Errore invio:', error);
-      alert('❌ Errore nell\'invio. Contattaci direttamente su WhatsApp: +39 392 120 9212');
-    }
-  };
-
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center z-50 p-2 sm:p-4">
-      <div className="bg-amber-50 rounded-xl sm:rounded-2xl max-w-2xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-y-auto shadow-2xl border border-amber-200/50">
-        <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-amber-700 text-white p-4 sm:p-6 rounded-t-xl sm:rounded-t-2xl sticky top-0 z-10">
-          <div className="flex justify-between items-center">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold">Richiedi Preventivo Gratuito</h2>
-              <p className="opacity-90 mt-1 text-sm sm:text-base">Ti contatteremo entro 24 ore ⚡</p>
-            </div>
-            <button
-              onClick={onClose}
-              className="text-white/80 hover:text-white text-2xl sm:text-3xl hover:bg-white/20 w-8 h-8 sm:w-10 sm:h-10 rounded-full transition-all flex-shrink-0"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-
-        <div className="p-4 sm:p-8 space-y-4 sm:space-y-6">
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-800 mb-2">Nome e Cognome *</label>
-            <input type="text" name="nome" value={formData.nome} onChange={handleChange} placeholder="Mario Rossi" className="w-full p-3 sm:p-4 border-2 border-amber-200 rounded-xl focus:ring-2 focus:ring-blue-900 focus:border-blue-900 transition-all duration-200 bg-white hover:bg-amber-50/50 text-slate-800 placeholder-slate-400 text-base" required />
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-800 mb-2">Email *</label>
-            <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="mario.rossi@email.com" className="w-full p-3 sm:p-4 border-2 border-amber-200 rounded-xl focus:ring-2 focus:ring-blue-900 focus:border-blue-900 transition-all duration-200 bg-white hover:bg-amber-50/50 text-slate-800 placeholder-slate-400 text-base" required />
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-800 mb-2">Telefono</label>
-            <input type="tel" name="telefono" value={formData.telefono} onChange={handleChange} placeholder="+39 389 257 4273" className="w-full p-3 sm:p-4 border-2 border-amber-200 rounded-xl focus:ring-2 focus:ring-blue-900 focus:border-blue-900 transition-all duration-200 bg-white hover:bg-amber-50/50 text-slate-800 placeholder-slate-400 text-base" />
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-800 mb-2">Nome Instagram</label>
-            <input type="text" name="utente" value={formData.utente} onChange={handleChange} placeholder="@nomeinstagram" className="w-full p-3 sm:p-4 border-2 border-amber-200 rounded-xl focus:ring-2 focus:ring-blue-900 focus:border-blue-900 transition-all duration-200 bg-white hover:bg-amber-50/50 text-slate-800 placeholder-slate-400 text-base" />
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-800 mb-2">Tipo di Evento *</label>
-            <select name="tipoEvento" value={formData.tipoEvento} onChange={handleChange} className="w-full p-3 sm:p-4 border-2 border-amber-200 rounded-xl focus:ring-2 focus:ring-blue-900 focus:border-blue-900 transition-all duration-200 bg-white hover:bg-amber-50/50 text-slate-800 font-medium shadow-sm cursor-pointer text-base">
-              <option value="Laurea">🎓 Festa di Laurea</option>
-              <option value="18 esimo">🎂 18° Compleanno</option>
-              <option value="Compleanno">💕 Compleanno</option>
-              <option value="Altro">🎉 Altro</option>
-            </select>
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-800 mb-2">Budget</label>
-            <textarea name="budget" value={formData.budget} onChange={handleChange} placeholder="Dicci un po' quanto vorresti spendere." rows="1" className="w-full p-3 sm:p-4 border-2 border-amber-200 rounded-xl focus:ring-2 focus:ring-blue-900 focus:border-blue-900 transition-all duration-200 bg-white hover:bg-amber-50/50 text-slate-800 placeholder-slate-400 resize-none text-base"></textarea>
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-800 mb-2">Dettagli Evento</label>
-            <textarea name="messaggio" value={formData.messaggio} onChange={handleChange} placeholder="Raccontaci il tuo evento ideale: data prevista, numero partecipanti, location preferita, servizi desiderati..." rows="3" className="w-full p-3 sm:p-4 border-2 border-amber-200 rounded-xl focus:ring-2 focus:ring-blue-900 focus:border-blue-900 transition-all duration-200 bg-white hover:bg-amber-50/50 text-slate-800 placeholder-slate-400 resize-none text-base"></textarea>
-          </div>
-
-          <div className="bg-gradient-to-r from-blue-50 to-amber-50 p-3 sm:p-4 rounded-xl border border-blue-200">
-            <label className="flex items-start gap-2 sm:gap-3 text-xs sm:text-sm text-slate-700 cursor-pointer">
-              <input type="checkbox" required className="mt-0.5 sm:mt-1 w-4 h-4 text-blue-900 border-2 border-slate-300 rounded focus:ring-blue-900 focus:ring-2 flex-shrink-0" />
-              <span>Accetto il trattamento dei dati personali secondo la Privacy Policy. I tuoi dati verranno utilizzati esclusivamente per rispondere alla tua richiesta.</span>
-            </label>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2 sm:pt-4">
-            <button onClick={onClose} className="w-full sm:flex-1 py-3 sm:py-4 px-6 border-2 border-slate-300 rounded-xl text-slate-700 hover:bg-slate-100 hover:border-slate-400 font-semibold transition-all duration-200 hover:shadow-md text-base">
-              Annulla
-            </button>
-            <button onClick={handleSubmit} className="w-full sm:flex-1 py-3 sm:py-4 px-6 bg-gradient-to-r from-blue-900 via-blue-800 to-amber-700 text-white rounded-xl hover:from-blue-950 hover:via-blue-900 hover:to-amber-800 font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-base">
-              Invia Richiesta ✨
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+const perche = [
+  {
+    title: 'Esperienza consolidata',
+    text: 'Proveniamo da Fast Life, una realtà riconosciuta nel settore degli eventi. Portiamo con noi anni di successi e la capacità di gestire ogni situazione con professionalità.',
+  },
+  {
+    title: 'Approccio personale',
+    text: 'Ogni evento è unico come le persone che lo vivono. Ascoltiamo le tue esigenze e creiamo soluzioni su misura per realizzare esattamente ciò che desideri.',
+  },
+  {
+    title: 'Serenità garantita',
+    text: 'Ci occupiamo di tutto: dalla location agli allestimenti, dalla musica al catering. Tu devi solo goderti il tuo momento speciale, al resto pensiamo noi.',
+  },
+];
 
 export default function ChiSiamoPage() {
-  const [showModal, setShowModal] = useState(false);
-
   return (
     <>
       <Header />
-      <main className="w-full pt-16">
-        {/* Hero Section */}
-        <section className="relative h-[50vh] sm:h-[60vh] bg-gradient-to-r from-blue-900 via-blue-800 to-amber-700">
-          <div className="absolute inset-0 bg-black/20"></div>
-          <div className="relative h-full flex flex-col items-center justify-center text-white text-center px-4 sm:px-6 z-10">
-            <span className="text-4xl sm:text-5xl mb-3 sm:mb-4">✨</span>
-            <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-3 sm:mb-4">
-              Chi Siamo
-            </h1>
-            <p className="text-base sm:text-lg md:text-2xl max-w-3xl opacity-90">
-              La passione per gli eventi che diventa realtà
+      <main className="pt-16 sm:pt-20">
+        <PageHero
+          title="Chi siamo"
+          subtitle="La passione per gli eventi che diventa realtà."
+          image="/images/foto4_banner.jpg"
+          imageAlt=""
+        />
+
+        {/* La nostra storia */}
+        <section className="bg-cream px-4 py-20 sm:px-6 sm:py-28">
+          <div className="mx-auto max-w-3xl">
+            <Reveal>
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-deep">La nostra storia</p>
+              <h2 className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl">
+                Dalla passione per le feste, a un nuovo inizio.
+              </h2>
+            </Reveal>
+            <Reveal delay={80} className="mt-8 space-y-5 text-lg leading-relaxed text-slate-700">
+              <p>
+                <strong className="text-ink">Adori Events</strong> nasce dalla passione e dall&apos;esperienza maturata
+                nel mondo dell&apos;organizzazione eventi. Siamo un team giovane e dinamico, ma con un bagaglio di
+                competenze consolidate nel settore.
+              </p>
+              <p>
+                La nostra esperienza proviene da <strong className="text-ink">Fast Life</strong>, realtà affermata
+                nell&apos;organizzazione di eventi di successo. Abbiamo portato con noi il know-how acquisito e la
+                voglia di creare qualcosa di nuovo, mantenendo sempre al centro la qualità e l&apos;attenzione ai
+                dettagli.
+              </p>
+              <p>
+                Oggi mettiamo a disposizione questa esperienza per realizzare i tuoi eventi da sogno: feste di laurea
+                indimenticabili, compleanni speciali, diciottesimi memorabili e molto altro.
+              </p>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Valori */}
+        <section className="bg-white px-4 py-20 sm:px-6 sm:py-28">
+          <div className="mx-auto max-w-7xl">
+            <Reveal className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-deep">I nostri valori</p>
+              <h2 className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl">
+                Cosa ci guida ogni giorno.
+              </h2>
+            </Reveal>
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {valori.map((v, i) => {
+                const Icon = v.icon;
+                return (
+                  <Reveal key={v.title} delay={(i % 3) * 80}>
+                    <article className="h-full rounded-3xl border border-black/5 bg-cream p-7">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-gold">
+                        <Icon className="h-6 w-6" aria-hidden="true" />
+                      </span>
+                      <h3 className="mt-5 font-display text-2xl font-semibold text-ink">{v.title}</h3>
+                      <p className="mt-2 leading-relaxed text-slate-700">{v.text}</p>
+                    </article>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Perché sceglierci */}
+        <section className="bg-ink px-4 py-20 text-white sm:px-6 sm:py-28">
+          <div className="mx-auto max-w-7xl">
+            <Reveal className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold">Perché noi</p>
+              <h2 className="mt-3 font-display text-4xl font-semibold sm:text-5xl">Perché scegliere Adori Events.</h2>
+            </Reveal>
+            <ol className="mt-12 grid gap-6 md:grid-cols-3">
+              {perche.map((p, i) => (
+                <Reveal as="li" key={p.title} delay={i * 90} className="rounded-3xl border border-white/10 bg-ink-soft p-7">
+                  <span className="font-display text-5xl font-semibold text-gold">0{i + 1}</span>
+                  <h3 className="mt-4 text-xl font-bold">{p.title}</h3>
+                  <p className="mt-2 leading-relaxed text-white/80">{p.text}</p>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="bg-cream px-4 py-20 text-center sm:px-6 sm:py-28">
+          <Reveal className="mx-auto max-w-3xl">
+            <h2 className="font-display text-4xl font-semibold text-ink sm:text-5xl">Iniziamo a creare insieme.</h2>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-slate-700">
+              Raccontaci la tua idea e la trasformeremo in un evento indimenticabile.
             </p>
-          </div>
-        </section>
-
-        {/* Breadcrumb */}
-        <section className="bg-white border-b border-gray-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
-            <nav className="text-xs sm:text-sm text-gray-600">
-              <Link href="/" className="hover:text-blue-900">Home</Link>
-              <span className="mx-2">/</span>
-              <span className="text-gray-900">Chi Siamo</span>
-            </nav>
-          </div>
-        </section>
-
-        {/* La Nostra Storia */}
-        <section className="py-12 sm:py-20 px-4 sm:px-6 bg-gradient-to-br from-amber-50 to-stone-100">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-8 sm:mb-12">
-              <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4 sm:mb-6">
-                La Nostra Storia
-              </h2>
-              <div className="w-20 h-1 bg-gradient-to-r from-blue-900 to-amber-600 mx-auto"></div>
-            </div>
-
-            <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-10 space-y-6">
-              <p className="text-base sm:text-lg text-slate-700 leading-relaxed">
-                <strong className="text-blue-900">Adori Events</strong> nasce dalla passione e dall'esperienza maturata nel mondo dell'organizzazione eventi.
-                Siamo un team giovane e dinamico, ma con un bagaglio di competenze consolidate nel settore.
-              </p>
-
-              <p className="text-base sm:text-lg text-slate-700 leading-relaxed">
-                La nostra esperienza proviene da <strong className="text-amber-700">Fast Life</strong>, realtà affermata nell'organizzazione di eventi
-                di successo. Abbiamo portato con noi il know-how acquisito e la voglia di creare qualcosa di nuovo,
-                mantenendo sempre al centro <em>la qualità</em> e <em>l'attenzione ai dettagli</em>.
-              </p>
-
-              <p className="text-base sm:text-lg text-slate-700 leading-relaxed">
-                Oggi mettiamo a disposizione questa esperienza per realizzare i vostri eventi da sogno:
-                feste di laurea indimenticabili, compleanni speciali, diciottesimi memorabili e molto altro.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* I Nostri Valori */}
-        <section className="py-12 sm:py-20 px-4 sm:px-6 bg-white">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-10 sm:mb-16">
-              <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4 sm:mb-6">
-                I Nostri Valori
-              </h2>
-              <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
-                Cosa ci guida ogni giorno nel creare esperienze uniche
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {/* Valore 1 */}
-              <div className="bg-gradient-to-br from-blue-50 to-slate-50 p-6 sm:p-8 rounded-2xl border border-blue-200/50 hover:shadow-lg transition-all duration-300">
-                <div className="text-4xl sm:text-5xl mb-4">💎</div>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-800 mb-3">Qualità</h3>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Curiamo ogni dettaglio con la massima attenzione, perché il vostro evento merita solo il meglio.
-                </p>
-              </div>
-
-              {/* Valore 2 */}
-              <div className="bg-gradient-to-br from-amber-50 to-yellow-50 p-6 sm:p-8 rounded-2xl border border-amber-200/50 hover:shadow-lg transition-all duration-300">
-                <div className="text-4xl sm:text-5xl mb-4">🤝</div>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-800 mb-3">Affidabilità</h3>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Dalla prima consulenza al giorno dell'evento, siamo sempre al vostro fianco.
-                </p>
-              </div>
-
-              {/* Valore 3 */}
-              <div className="bg-gradient-to-br from-blue-50 to-slate-50 p-6 sm:p-8 rounded-2xl border border-blue-200/50 hover:shadow-lg transition-all duration-300">
-                <div className="text-4xl sm:text-5xl mb-4">🎨</div>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-800 mb-3">Creatività</h3>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Trasformiamo le vostre idee in realtà con soluzioni originali e personalizzate.
-                </p>
-              </div>
-
-              {/* Valore 4 */}
-              <div className="bg-gradient-to-br from-amber-50 to-yellow-50 p-6 sm:p-8 rounded-2xl border border-amber-200/50 hover:shadow-lg transition-all duration-300">
-                <div className="text-4xl sm:text-5xl mb-4">⚡</div>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-800 mb-3">Dinamicità</h3>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Siamo un team giovane, veloce e sempre pronto a trovare la soluzione giusta.
-                </p>
-              </div>
-
-              {/* Valore 5 */}
-              <div className="bg-gradient-to-br from-blue-50 to-slate-50 p-6 sm:p-8 rounded-2xl border border-blue-200/50 hover:shadow-lg transition-all duration-300">
-                <div className="text-4xl sm:text-5xl mb-4">❤️</div>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-800 mb-3">Passione</h3>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Amiamo quello che facciamo e si vede in ogni evento che organizziamo.
-                </p>
-              </div>
-
-              {/* Valore 6 */}
-              <div className="bg-gradient-to-br from-amber-50 to-yellow-50 p-6 sm:p-8 rounded-2xl border border-amber-200/50 hover:shadow-lg transition-all duration-300">
-                <div className="text-4xl sm:text-5xl mb-4">🎯</div>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-800 mb-3">Esperienza</h3>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Anni di eventi di successo ci hanno insegnato come rendere speciale ogni occasione.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Perché Sceglierci */}
-        <section className="py-12 sm:py-20 px-4 sm:px-6 bg-gradient-to-br from-amber-50 to-stone-100">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-10 sm:mb-12">
-              <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4 sm:mb-6">
-                Perché Scegliere Adori Events
-              </h2>
-              <div className="w-20 h-1 bg-gradient-to-r from-blue-900 to-amber-600 mx-auto mb-6"></div>
-            </div>
-
-            <div className="space-y-6 sm:space-y-8">
-              {/* Punto 1 */}
-              <div className="bg-white rounded-xl shadow-md p-6 sm:p-8 hover:shadow-xl transition-all duration-300">
-                <div className="flex items-start gap-4">
-                  <div className="bg-gradient-to-br from-blue-900 to-blue-700 text-white w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-lg sm:text-xl flex-shrink-0">
-                    1
-                  </div>
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-bold text-slate-800 mb-2">Esperienza Consolidata</h3>
-                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                      Proveniamo da Fast Life, una realtà riconosciuta nel settore degli eventi. Portiamo con noi
-                      anni di successi e la capacità di gestire ogni situazione con professionalità.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Punto 2 */}
-              <div className="bg-white rounded-xl shadow-md p-6 sm:p-8 hover:shadow-xl transition-all duration-300">
-                <div className="flex items-start gap-4">
-                  <div className="bg-gradient-to-br from-amber-700 to-amber-600 text-white w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-lg sm:text-xl flex-shrink-0">
-                    2
-                  </div>
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-bold text-slate-800 mb-2">Approccio Personale</h3>
-                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                      Ogni evento è unico come le persone che lo vivono. Ascoltiamo le vostre esigenze e
-                      creiamo soluzioni su misura per realizzare esattamente ciò che desiderate.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Punto 3 */}
-              <div className="bg-white rounded-xl shadow-md p-6 sm:p-8 hover:shadow-xl transition-all duration-300">
-                <div className="flex items-start gap-4">
-                  <div className="bg-gradient-to-br from-blue-900 to-blue-700 text-white w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-lg sm:text-xl flex-shrink-0">
-                    3
-                  </div>
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-bold text-slate-800 mb-2">Serenità Garantita</h3>
-                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                      Ci occupiamo di tutto: dalla location agli allestimenti, dalla musica al catering.
-                      Voi dovete solo godervi il vostro momento speciale, al resto pensiamo noi.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Call to Action */}
-        <section className="py-12 sm:py-20 bg-gradient-to-r from-blue-900 via-blue-800 to-amber-700 text-white text-center">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
-              Iniziamo a Creare Insieme
-            </h2>
-            <p className="text-base sm:text-lg md:text-xl mb-8 sm:mb-10 opacity-90 max-w-2xl mx-auto">
-              Raccontaci la tua idea e la trasformeremo in un evento indimenticabile
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center max-w-2xl mx-auto">
-              {/* WhatsApp Button */}
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <QuoteButton className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-gold px-7 font-semibold text-ink shadow-lg shadow-gold/20 transition hover:brightness-105">
+                Richiedi un preventivo
+              </QuoteButton>
               <a
-                href="https://wa.me/3272567518?text=Ciao! Vorrei sapere di più su Adori Events e organizzare un evento."
+                href={whatsappLink('Ciao! Vorrei sapere di più su Adori Events e organizzare un evento.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative px-6 sm:px-8 py-3 sm:py-4 bg-green-500 text-white font-semibold rounded-2xl transition-all duration-500 hover:bg-green-600 hover:scale-105 hover:shadow-2xl overflow-hidden"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-ink px-7 font-semibold text-white transition hover:bg-ink-soft"
               >
-                <div className="relative flex items-center justify-center gap-3">
-                  <span className="text-xl sm:text-2xl">💬</span>
-                  <span className="text-sm sm:text-base">Contattaci su WhatsApp</span>
-                </div>
+                <MessageCircle className="h-5 w-5" aria-hidden="true" /> Scrivici su WhatsApp
               </a>
-
-              {/* Preventivo Button */}
-              <button
-                onClick={() => setShowModal(true)}
-                className="group relative px-6 sm:px-8 py-3 sm:py-4 bg-amber-600/20 backdrop-blur-sm border-2 border-amber-400/40 text-white font-semibold rounded-2xl transition-all duration-300 hover:bg-amber-600/30 hover:scale-105 hover:shadow-xl"
-              >
-                <div className="relative flex items-center justify-center gap-3">
-                  <span className="text-xl sm:text-2xl">📋</span>
-                  <span className="text-sm sm:text-base">Richiedi Preventivo</span>
-                </div>
-              </button>
             </div>
-          </div>
+          </Reveal>
         </section>
-
-        {/* Modal */}
-        <ContactModal isOpen={showModal} onClose={() => setShowModal(false)} />
       </main>
+      <Footer />
     </>
   );
 }

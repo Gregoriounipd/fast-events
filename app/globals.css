@@ -2,31 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom styles */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   margin: 0;
   padding: 0;
+  background: #ffffff;
+  color: #0b1020;
 }
 
-/* Ensure consistent box sizing */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+::selection {
+  background: #e3b04b;
+  color: #0b1020;
+}
+
+/* Comparsa morbida delle sezioni allo scroll (vedi components/Reveal.js).
+   Senza JavaScript il contenuto resta sempre visibile. */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.reveal-hidden,
+.reveal-shown {
+  transition: opacity 700ms ease, transform 700ms ease;
+}
+.reveal-shown {
+  opacity: 1;
+  transform: none;
+}
+
+/* FAQ: ruota l'icona "+" quando la voce è aperta */
+details[open] .faq-icon {
+  transform: rotate(45deg);
+}
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
+}

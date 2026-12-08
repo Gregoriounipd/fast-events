@@ -1,427 +1,170 @@
-"use client";
-
-import { useState } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
+import { Building2, Check, Landmark, TreePine } from 'lucide-react';
 import Header from '../components/Header';
+import Footer from '../components/Footer';
+import PageHero from '../components/PageHero';
+import Reveal from '../components/Reveal';
+import QuoteSection from '../components/QuoteSection';
 
-function QuickQuoteForm() {
-  const [formData, setFormData] = useState({
-    nome: '',
-    email: '',
-    telefono: '',
-    utente: '',
-    tipoEvento: '', // ✅ Deve matchare con il name del select
-    budget: '', // Aggiungi questo se serve
-    messaggio: ''
-  });
+export const metadata = {
+  title: 'Sale e location - Adori Events',
+  description:
+    'Ville storiche, agriturismi e spazi moderni in Veneto: ti aiutiamo a scegliere la location giusta per la tua festa e ci pensiamo noi a prepararla.',
+  alternates: { canonical: '/sale' },
+};
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+const perche = [
+  {
+    title: 'Sopralluoghi gratuiti',
+    text: 'Ti accompagniamo a visitare le location senza alcun costo aggiuntivo.',
+  },
+  {
+    title: 'Prezzi negoziati',
+    text: 'Grazie alle nostre partnership ottieni tariffe esclusive e vantaggiose.',
+  },
+  {
+    title: 'Coordinamento completo',
+    text: 'Gestiamo ogni aspetto logistico con la location per te, senza stress.',
+  },
+];
 
-    // Validazione
-    if (!formData.nome || !formData.email || !formData.utente) {
-      alert('⚠️ Compila tutti i campi obbligatori (Nome, Email, Instagram)');
-      return;
-    }
-
-    try {
-      console.log('📤 Invio quick quote:', formData);
-
-      // Invia a Google Forms (STESSO URL del form principale)
-      const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdlZEv6k-vgrV3yVwZsaIiLUYqwLsffPrPASZqmAXzn090Ukw/formResponse';
-
-      const formDataToSend = new FormData();
-      formDataToSend.append('entry.1293752853', formData.nome || '');
-      formDataToSend.append('entry.1222330538', formData.email || '');
-      formDataToSend.append('entry.996676258', formData.telefono || '');
-      formDataToSend.append('entry.417819852', formData.utente || '');
-      formDataToSend.append('entry.1185668983', formData.tipoEvento || ''); // ✅ Text libero
-      formDataToSend.append('entry.984905371', formData.budget || '');
-      formDataToSend.append('entry.811715166', formData.messaggio || '');
-
-
-      await fetch(GOOGLE_FORM_URL, {
-        method: 'POST',
-        body: formDataToSend,
-        mode: 'no-cors',
-      });
-
-      // BACKUP LOCALE
-      const backupKey = `richiesta_servizi_${Date.now()}`;
-      localStorage.setItem(backupKey, JSON.stringify({
-        ...formData,
-        timestamp: new Date().toISOString(),
-        source: 'pagina_servizi' // Per distinguerlo dal form homepage
-      }));
-
-      console.log('✅ Quick quote inviata! Backup:', backupKey);
-      alert('✅ Richiesta inviata! Ti contatteremo entro 24 ore.');
-
-      // Reset form
-      setFormData({
-        nome: '',
-        email: '',
-        telefono: '',
-        utente: '',
-        tipoEvento: '',
-        budget: '',
-        messaggio: ''
-      });
-
-    } catch (error) {
-      console.error('❌ Errore invio quick quote:', error);
-
-      // Backup anche in caso di errore
-      const backupKey = `richiesta_servizi_errore_${Date.now()}`;
-      localStorage.setItem(backupKey, JSON.stringify({
-        ...formData,
-        timestamp: new Date().toISOString(),
-        source: 'pagina_servizi',
-        errore: error.message
-      }));
-
-      alert('❌ Errore nell\'invio. Contattaci direttamente su WhatsApp: +39 327 256 7518');
-    }
-  };
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  return (
-    <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
-      <h3 className="text-xl font-bold mb-4 text-gray-800">Richiedi Preventivo Veloce</h3>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          type="text"
-          name="nome"
-          placeholder="Nome e Cognome *"
-          value={formData.nome}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-          required
-        />
-
-        <input
-          type="email"
-          name="email"
-          placeholder="Email *"
-          value={formData.email}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-          required
-        />
-
-        <input
-          type="tel"
-          name="telefono"
-          placeholder="Telefono"
-          value={formData.telefono}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-        />
-
-        <input
-          type="text"
-          name="utente"
-          placeholder="Nome Instagram *"
-          value={formData.utente}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-          required
-        />
-
-        { /* Tipo di Evento */} 
-            <input
-              type="text"
-              name="tipoEvento"
-              value={formData.tipoEvento}
-              onChange={handleChange}
-              placeholder="Es: Festa di Laurea, Compleanno, 18esimo..."
-              className="w-full p-3 sm:p-4 border-2 border-amber-200 rounded-xl focus:ring-2 focus:ring-blue-900 focus:border-blue-900 transition-all duration-200 bg-white hover:bg-amber-50/50 text-slate-800 placeholder-slate-400 text-base"
-            />
-
-        <textarea
-          name="messaggio"
-          placeholder="Descrivi il tuo evento..."
-          rows="3"
-          value={formData.messaggio}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
-        />
-
-        <button
-          type="submit"
-          className="w-full py-4 bg-gradient-to-r from-blue-900 via-blue-800 to-amber-700 text-white font-semibold rounded-xl hover:from-blue-950 hover:to-amber-800 transition-all duration-300 shadow-lg hover:shadow-xl"
-        >
-          Invia Richiesta ✨
-        </button>
-      </form>
-    </div>
-  );
-}
+const tipologie = [
+  {
+    icon: Landmark,
+    title: 'Ville e castelli',
+    text: 'Location storiche ed eleganti per matrimoni da sogno e cerimonie raffinate.',
+  },
+  {
+    icon: TreePine,
+    title: 'Agriturismi chic',
+    text: 'Atmosfera rustica ma raffinata, immersa nella natura con cucina genuina.',
+  },
+  {
+    icon: Building2,
+    title: 'Spazi moderni',
+    text: 'Loft e location urbane per eventi aziendali e feste contemporanee.',
+  },
+];
 
 export default function SalePage() {
   return (
     <>
       <Header />
-      <div className="min-h-screen bg-[#FFFEF7]">
+      <main className="pt-16 sm:pt-20">
+        <PageHero
+          title="Le nostre sale e location"
+          current="Sale"
+          subtitle="Scopri location esclusive e raffinate per ogni tipo di evento."
+          image="/images/servizio-location.jpg"
+          imageAlt=""
+        />
 
-        {/* Hero Section */}
-        <section className="relative h-[70vh] bg-gradient-to-r from-[#1A237E] via-[#283593] to-[#1A237E]">
-          <div className="absolute inset-0 bg-black/20"></div>
-          <div className="relative h-full flex flex-col items-center justify-center text-white text-center px-6 z-10">
-            <span className="text-5xl mb-4">🏛️</span>
-            <h1 className="text-4xl md:text-6xl font-bold mb-4">
-              Le Nostre Sale & Location
-            </h1>
-            <p className="text-xl md:text-2xl max-w-3xl opacity-90">
-              Scopri location esclusive e raffinate per ogni tipo di evento
-            </p>
-          </div>
-        </section>
-
-        {/* Breadcrumb */}
-        <div className="bg-white border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-6 py-4">
-            <nav className="text-sm text-gray-600">
-              <Link href="/" className="hover:text-[#D4AF37] transition-colors">Home</Link>
-              <span className="mx-2">/</span>
-              <span className="text-[#1A237E] font-medium">Sale</span>
-            </nav>
-          </div>
-        </div>
-
-        {/* Intro Section - Testo + Immagine */}
-        <section className="py-20 bg-white">
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              {/* Testo */}
-              <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-[#1A237E] mb-6">
-                  Location Selezionate con Cura
-                </h2>
-                <p className="text-lg text-[#424242] leading-relaxed mb-6">
-                  Collaboriamo esclusivamente con le migliori location del Veneto.
-                  Ogni spazio è stato selezionato personalmente dal nostro team per garantire
-                  qualità, eleganza e servizi impeccabili.
-                </p>
-                <p className="text-lg text-[#424242] leading-relaxed mb-6">
-                  Che tu stia cercando una villa storica per una laurea da favola,
-                  un castello affacciato sul lago, o un loft moderno per un evento corporate,
-                  abbiamo la soluzione perfetta per te.
-                </p>
-                <div className="flex gap-4 items-center">
-                  <div className="text-5xl font-bold text-[#D4AF37]">10+</div>
-                  <div className="text-[#424242]">
-                    <div className="font-semibold text-[#1A237E]">Location Partner</div>
-                    <div className="text-sm">In tutto il Veneto</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Immagine */}
-              <div className="relative h-[400px] rounded-2xl overflow-hidden shadow-2xl ring-2 ring-[#D4AF37]/20">
-                <Image
-                  src="/images/location-hero.jpg"
-                  alt="Location elegante"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Sezione Perché Scegliere - Immagine + Testo (ordine invertito) */}
-        <section className="py-20 bg-gradient-to-br from-[#FFFEF7] to-[#F5F5DC]">
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-
-              {/* Immagine */}
-              <div className="relative h-[400px] rounded-2xl overflow-hidden shadow-2xl order-2 md:order-1 ring-2 ring-[#D4AF37]/20">
-                <Image
-                  src="/images/servizio-location.jpg"
-                  alt="Il nostro servizio"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-
-              {/* Testo */}
-              <div className="order-1 md:order-2">
-                <h2 className="text-3xl md:text-4xl font-bold text-[#1A237E] mb-8">
-                  Perché Affidarsi a Noi
-                </h2>
-                <div className="space-y-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-[#D4AF37]/10 rounded-full flex items-center justify-center flex-shrink-0 ring-2 ring-[#D4AF37]/20">
-                      <span className="text-2xl text-[#D4AF37]">✓</span>
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-[#1A237E] mb-2 text-lg">Sopralluoghi Gratuiti</h3>
-                      <p className="text-[#424242]">
-                        Ti accompagniamo a visitare le location senza alcun costo aggiuntivo.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-[#D4AF37]/10 rounded-full flex items-center justify-center flex-shrink-0 ring-2 ring-[#D4AF37]/20">
-                      <span className="text-2xl text-[#D4AF37]">✓</span>
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-[#1A237E] mb-2 text-lg">Prezzi Negoziati</h3>
-                      <p className="text-[#424242]">
-                        Grazie alle nostre partnership ottieni tariffe esclusive e vantaggiose.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-[#D4AF37]/10 rounded-full flex items-center justify-center flex-shrink-0 ring-2 ring-[#D4AF37]/20">
-                      <span className="text-2xl text-[#D4AF37]">✓</span>
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-[#1A237E] mb-2 text-lg">Coordinamento Completo</h3>
-                      <p className="text-[#424242]">
-                        Gestiamo ogni aspetto logistico con la location per te, senza stress.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Sezione Tipi di Location */}
-        <section className="py-20 bg-white">
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-[#1A237E] mb-6">
-                Tipologie di Location
+        {/* Intro */}
+        <section className="bg-white px-4 py-20 sm:px-6 sm:py-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <Reveal>
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-deep">Location selezionate</p>
+              <h2 className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl">
+                Scelte con cura, una per una.
               </h2>
-              <p className="text-xl text-[#424242] max-w-3xl mx-auto">
-                Dalle ville storiche ai loft moderni, ogni location è selezionata per garantire il successo del tuo evento
+              <p className="mt-5 text-lg leading-relaxed text-slate-700">
+                Collaboriamo esclusivamente con le migliori location del Veneto. Ogni spazio è stato selezionato
+                personalmente dal nostro team per garantire qualità, eleganza e servizi impeccabili.
               </p>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              {/* Ville e Castelli */}
-              <div className="bg-gradient-to-br from-[#FFFEF7] to-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border-2 border-[#D4AF37]/20 hover:border-[#D4AF37]/40">
-                <div className="w-16 h-16 bg-[#D4AF37]/10 rounded-full flex items-center justify-center mb-6 mx-auto">
-                  <span className="text-3xl">🏰</span>
-                </div>
-                <h3 className="text-xl font-bold text-[#1A237E] mb-3 text-center">
-                  Ville e Castelli
-                </h3>
-                <p className="text-[#424242] text-center">
-                  Location storiche ed eleganti per matrimoni da sogno e cerimonie raffinate
-                </p>
+              <p className="mt-4 text-lg leading-relaxed text-slate-700">
+                Che tu stia cercando una villa storica per una laurea da favola, un castello affacciato sul lago o un
+                loft moderno per un evento corporate, abbiamo la soluzione perfetta per te.
+              </p>
+              <div className="mt-8 flex items-center gap-5 rounded-2xl bg-cream p-5">
+                <span className="font-display text-5xl font-semibold text-gold-deep">10+</span>
+                <span>
+                  <span className="block font-semibold text-ink">Location partner</span>
+                  <span className="text-sm text-slate-600">In tutto il Veneto</span>
+                </span>
               </div>
+            </Reveal>
+            <Reveal delay={100} className="relative aspect-[4/3] overflow-hidden rounded-3xl">
+              <Image
+                src="/images/location-hero.jpg"
+                alt="Sala con tavolo in legno e area bar"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </Reveal>
+          </div>
+        </section>
 
-              {/* Agriturismi e Country House */}
-              <div className="bg-gradient-to-br from-[#FFFEF7] to-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border-2 border-[#D4AF37]/20 hover:border-[#D4AF37]/40">
-                <div className="w-16 h-16 bg-[#D4AF37]/10 rounded-full flex items-center justify-center mb-6 mx-auto">
-                  <span className="text-3xl">🌿</span>
-                </div>
-                <h3 className="text-xl font-bold text-[#1A237E] mb-3 text-center">
-                  Agriturismi Chic
-                </h3>
-                <p className="text-[#424242] text-center">
-                  Atmosfera rustica ma raffinata, immersa nella natura con cucina genuina
-                </p>
-              </div>
+        {/* Perché affidarsi a noi */}
+        <section className="bg-cream px-4 py-20 sm:px-6 sm:py-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <Reveal className="relative order-2 aspect-[4/3] overflow-hidden rounded-3xl lg:order-1">
+              <Image
+                src="/images/servizio-location.jpg"
+                alt="Salone storico con soffitto affrescato"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </Reveal>
+            <Reveal delay={100} className="order-1 lg:order-2">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-deep">Perché noi</p>
+              <h2 className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl">
+                Perché affidarsi a noi.
+              </h2>
+              <ul className="mt-8 space-y-6">
+                {perche.map((p) => (
+                  <li key={p.title} className="flex items-start gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-gold">
+                      <Check className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block text-lg font-bold text-ink">{p.title}</span>
+                      <span className="mt-1 block leading-relaxed text-slate-700">{p.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        </section>
 
-              {/* Spazi Moderni */}
-              <div className="bg-gradient-to-br from-[#FFFEF7] to-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border-2 border-[#D4AF37]/20 hover:border-[#D4AF37]/40">
-                <div className="w-16 h-16 bg-[#D4AF37]/10 rounded-full flex items-center justify-center mb-6 mx-auto">
-                  <span className="text-3xl">🏢</span>
-                </div>
-                <h3 className="text-xl font-bold text-[#1A237E] mb-3 text-center">
-                  Spazi Moderni
-                </h3>
-                <p className="text-[#424242] text-center">
-                  Loft e location urbane per eventi aziendali e feste contemporanee
-                </p>
-              </div>
+        {/* Tipologie */}
+        <section className="bg-ink px-4 py-20 text-white sm:px-6 sm:py-28">
+          <div className="mx-auto max-w-7xl">
+            <Reveal className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold">Tipologie</p>
+              <h2 className="mt-3 font-display text-4xl font-semibold sm:text-5xl">Tipologie di location.</h2>
+              <p className="mt-4 text-lg text-white/80">
+                Dalle ville storiche ai loft moderni, ogni location è selezionata per garantire il successo del tuo
+                evento.
+              </p>
+            </Reveal>
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {tipologie.map((t, i) => {
+                const Icon = t.icon;
+                return (
+                  <Reveal key={t.title} delay={i * 90}>
+                    <article className="h-full rounded-3xl border border-white/10 bg-ink-soft p-7">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gold/15 text-gold">
+                        <Icon className="h-6 w-6" aria-hidden="true" />
+                      </span>
+                      <h3 className="mt-5 font-display text-2xl font-semibold">{t.title}</h3>
+                      <p className="mt-2 leading-relaxed text-white/80">{t.text}</p>
+                    </article>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
         </section>
-        {/* Quick Contact Form */}
-        < section id="contatto-rapido" className="py-20 px-6 bg-white" >
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6">
-                Richiedi un Preventivo Gratuito
-              </h2>
-              <p className="text-xl text-gray-600">
-                Raccontaci la tua idea e ti aiuteremo a realizzarla
-              </p>
-            </div>
 
-            <div className="grid lg:grid-cols-2 gap-12 items-start">
-              <div>
-                <QuickQuoteForm />
-              </div>
-
-              <div className="space-y-6">
-                <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
-                  <h3 className="text-xl font-bold text-gray-800 mb-4">Non trovi la location perfetta? Contattaci Direttamente</h3>
-
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                        <span className="text-green-600">📱</span>
-                      </div>
-                      <div>
-                        <div className="font-semibold text-gray-800">WhatsApp</div>
-                        <div className="text-gray-600">+39 327 256 7518</div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                        <span className="text-purple-600">⏰</span>
-                      </div>
-                      <div>
-                        <div className="font-semibold text-gray-800">Orari</div>
-                        <div className="text-gray-600">Lun-Ven 9:00-18:00</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white p-6 rounded-xl">
-                  <h4 className="text-lg font-bold mb-2">Consulenza Gratuita</h4>
-                  <p className="text-sm opacity-90">
-                    Ti offriamo sempre una prima consulenza gratuita per capire le tue esigenze e proporti la soluzione migliore.
-                  </p>
-                </div>
-
-                <div className="text-center">
-                  <a
-                    href="https://wa.me/327 256 7518?text=Ciao! Vorrei informazioni sui vostri servizi."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-3 bg-green-500 text-white px-8 py-4 rounded-full font-semibold hover:bg-green-600 transition-all duration-300 hover:scale-105"
-                  >
-                    <span>💬</span>
-                    <span>Contattaci su WhatsApp</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section >
-      </div >
+        <QuoteSection
+          subtitle="Raccontaci la tua idea e ti aiutiamo a trovare la location giusta."
+          contactTitle="Non trovi la location perfetta? Scrivici"
+        />
+      </main>
+      <Footer />
     </>
   );
 }

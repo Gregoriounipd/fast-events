@@ -1,18 +1,24 @@
-"use client";
-
-import { useState } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
+import { ArrowRight, Check, Disc3, Lightbulb, Camera, Sparkles, MapPin } from 'lucide-react';
 import Header from '../components/Header';
+import Footer from '../components/Footer';
+import PageHero from '../components/PageHero';
+import Reveal from '../components/Reveal';
+import QuoteSection from '../components/QuoteSection';
+import { QuoteButton } from '../components/QuoteModal';
 
-// Dati servizi (solo COMPLEANNI)
+export const metadata = {
+  title: 'Servizi - Adori Events',
+  description:
+    'Feste di laurea, compleanni e diciottesimi: DJ, audio e luci, foto e video, allestimenti e location. Scopri cosa possiamo organizzare per te.',
+  alternates: { canonical: '/servizi' },
+};
+
 const services = [
   {
     id: 'compleanni',
     title: 'Compleanni',
-    icon: '🎂',
-    shortDescription: 'Feste personali per ogni età',
-    fullDescription: 'Compleanni indimenticabili per bambini, adulti e occasioni speciali. Ogni età merita una festa su misura che lasci ricordi indelebili.',
+    text: 'Compleanni indimenticabili per bambini, adulti e occasioni speciali. Ogni età merita una festa su misura che lasci ricordi indelebili.',
     features: [
       'Temi personalizzati per ogni età',
       'Animazione per bambini',
@@ -22,22 +28,17 @@ const services = [
       'Open bar e bartender',
       'Location indoor e outdoor',
       'Servizio fotografico e video',
-      'Dj e musica dal vivo',
-      'Impianto audio luci'
+      'DJ e musica dal vivo',
+      'Impianto audio luci',
     ],
-    priceRange: 'Tuo budget',
-    gradient: 'from-orange-400 to-amber-500',
-    bgColor: 'bg-orange-50',
-    textColor: 'text-orange-600',
-    href: '/compleanni',
-    image: '/images/compleanno-hero.jpg',
+    image: '/images/foto1_banner.jpg',
+    alt: 'Due festeggiati davanti alla torta di compleanno',
+    tipo: 'Compleanno',
   },
   {
     id: 'feste-laurea',
-    title: 'Feste di Laurea',
-    icon: '🎓',
-    shortDescription: 'Celebra il tuo traguardo con stile',
-    fullDescription: 'Feste di laurea memorabili per celebrare il raggiungimento del tuo obiettivo accademico. Dalla location al catering, pensiamo a tutto noi.',
+    title: 'Feste di laurea',
+    text: 'Feste di laurea memorabili per celebrare il raggiungimento del tuo obiettivo accademico. Dalla location al catering, pensiamo a tutto noi.',
     features: [
       'Location indoor e outdoor',
       'Open bar e bartender',
@@ -48,481 +49,199 @@ const services = [
       'DJ e musica dal vivo',
       'Impianto audio luci',
     ],
-    priceRange: 'Tuo budget',
-    gradient: 'from-blue-500 to-indigo-600',
-    bgColor: 'bg-blue-50',
-    textColor: 'text-blue-600',
-    href: '/feste-laurea',
-    image: '/images/laurea-hero.jpg',
-
-  }
+    image: '/images/foto13_banner.jpg',
+    alt: 'Festa di laurea in una sala affrescata con tanti invitati',
+    tipo: 'Festa di laurea',
+  },
+  {
+    id: 'diciottesimi',
+    title: 'Diciottesimi',
+    text: 'I 18 anni si fanno una volta sola: una serata pensata per te e per i tuoi amici, con tutto quello che serve per ballare fino a tardi.',
+    features: [
+      'Allestimenti scenografici',
+      'Location indoor e outdoor',
+      'DJ e musica dal vivo',
+      'Impianto audio luci',
+      'Servizio fotografico e video',
+    ],
+    image: '/images/foto6_banner.jpg',
+    alt: 'Festa di diciottesimo con allestimento di palloncini viola',
+    tipo: 'Diciottesimo',
+  },
 ];
 
-// Altri servizi
 const otherServices = [
   {
-    icon: '🎧',
-    title: 'DJ-set (Playlist Personalizzate), Voicer',
-    description: 'Esperienza sonora che trasforma ogni tuo evento',
+    icon: Disc3,
+    title: 'DJ-set e voicer',
+    text: 'Esperienza sonora che trasforma ogni tuo evento, con playlist personalizzate.',
     image: '/images/foto-djset1.jpg',
+    alt: 'DJ al lavoro durante una festa',
   },
   {
-    icon: '💡',
-    title: 'Audio & luci',
-    description: 'Impianti audio professionali e giochi di luce per valorizzare ogni momento della festa.',
+    icon: Lightbulb,
+    title: 'Audio e luci',
+    text: 'Impianti audio professionali e giochi di luce per valorizzare ogni momento della festa.',
     image: '/images/foto-audio-luci.jpg',
+    alt: 'Palco con fasci di luce e impianto audio di sera',
   },
   {
-    icon: '📸',
-    title: 'Foto & Video',
-    description: 'Fotografi e videomaker catturano i momenti più belli, trasformandoli in ricordi indimenticabili.',
+    icon: Camera,
+    title: 'Foto e video',
+    text: 'Fotografi e videomaker catturano i momenti più belli, trasformandoli in ricordi indimenticabili.',
     image: '/images/foto-foto-video.jpg',
+    alt: 'Gruppo di ragazze che balla durante una festa',
   },
   {
-    icon: '🎈',
-    title: 'Allestimenti & decorazioni',
-    description: 'Scenografie, palloncini e decorazioni a tema per un ambiente curato e coinvolgente.',
+    icon: Sparkles,
+    title: 'Allestimenti e decorazioni',
+    text: 'Scenografie, palloncini e decorazioni a tema per un ambiente curato e coinvolgente.',
     image: '/images/foto-allestimenti-decorazioni.jpg',
+    alt: 'Due ragazze in posa davanti a un allestimento a tema',
   },
   {
-    icon: '🪩',
-    title: 'Location & Noleggi',
-    description: 'Ville e locali esclusivi: scegli la cornice perfetta per il tuo evento.',
+    icon: MapPin,
+    title: 'Location e noleggi',
+    text: 'Ville e locali esclusivi: scegli la cornice perfetta per il tuo evento.',
     image: '/images/servizio-location.jpg',
-  }
+    alt: 'Salone storico con soffitto affrescato',
+  },
 ];
 
-function QuickQuoteForm() {
-  const [formData, setFormData] = useState({
-    nome: '',
-    email: '',
-    telefono: '',
-    utente: '',
-    tipoEvento: '', // ✅ Stringa vuota - il cliente scrive quello che vuole
-    budget: '',
-    messaggio: '',
-    privacy: false // ✅ Aggiungi anche qui la privacy
-  });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault(); // ✅ Previeni reload pagina
-    
-    try {
-      // Validazione SOLO nome
-      if (!formData.nome || formData.nome.trim() === '') {
-        alert('⚠️ Inserisci almeno il tuo nome!');
-        return;
-      }
-
-      if (!formData.privacy) {
-        alert('⚠️ Devi accettare la privacy policy per continuare');
-        return;
-      }
-
-      console.log('📤 Invio quick quote:', formData);
-
-      const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdlZEv6k-vgrV3yVwZsaIiLUYqwLsffPrPASZqmAXzn090Ukw/formResponse';
-
-      const formDataToSend = new FormData();
-      formDataToSend.append('entry.1293752853', formData.nome || '');
-      formDataToSend.append('entry.1222330538', formData.email || '');
-      formDataToSend.append('entry.996676258', formData.telefono || '');
-      formDataToSend.append('entry.417819852', formData.utente || '');
-      formDataToSend.append('entry.1185668983', formData.tipoEvento || ''); // ✅ Text libero
-      formDataToSend.append('entry.984905371', formData.budget || '');
-      formDataToSend.append('entry.811715166', formData.messaggio || '');
-
-      console.log('📡 Invio a Google Forms...');
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-      await fetch(GOOGLE_FORM_URL, {
-        method: 'POST',
-        body: formDataToSend,
-        mode: 'no-cors',
-        signal: controller.signal
-      }).catch(err => {
-        console.log('⚠️ Fetch completato (no-cors)');
-      });
-
-      clearTimeout(timeoutId);
-
-      // BACKUP LOCALE
-      const backupKey = `richiesta_servizi_${Date.now()}`;
-      const backupData = {
-        ...formData,
-        timestamp: new Date().toISOString(),
-        source: 'pagina_servizi',
-        campiVuoti: {
-          email: !formData.email,
-          telefono: !formData.telefono,
-          utente: !formData.utente,
-          budget: !formData.budget,
-          messaggio: !formData.messaggio
-        }
-      };
-
-      localStorage.setItem(backupKey, JSON.stringify(backupData));
-
-      console.log('✅ Backup salvato:', backupKey);
-
-      alert('✅ Richiesta inviata! Ti contatteremo entro 24 ore.');
-
-      // Reset form
-      setFormData({
-        nome: '',
-        email: '',
-        telefono: '',
-        utente: '',
-        tipoEvento: '',
-        budget: '',
-        messaggio: '',
-        privacy: false
-      });
-
-    } catch (error) {
-      console.error('❌ Errore quick quote:', error);
-
-      const backupKey = `richiesta_servizi_errore_${Date.now()}`;
-      localStorage.setItem(backupKey, JSON.stringify({
-        ...formData,
-        timestamp: new Date().toISOString(),
-        source: 'pagina_servizi',
-        errore: error.message
-      }));
-
-      console.log('💾 Backup errore salvato:', backupKey);
-
-      alert('⚠️ Possibile problema di invio.\n\nPer sicurezza, contattaci anche su WhatsApp: +39 327 256 7518');
-    }
-  };
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  return (
-    <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
-      <h3 className="text-xl font-bold mb-4 text-gray-800">Richiedi Preventivo Veloce</h3>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          type="text"
-          name="nome"
-          placeholder="Nome e Cognome *"
-          value={formData.nome}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-        />
-
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={formData.email}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-        />
-
-        <input
-          type="tel"
-          name="telefono"
-          placeholder="Telefono"
-          value={formData.telefono}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-        />
-
-        <input
-          type="text"
-          name="utente"
-          placeholder="Nome Instagram"
-          value={formData.utente}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-        />
-
-        {/* ✅ CAMPO TEXT invece di SELECT */}
-        <input
-          type="text"
-          name="tipoEvento"
-          placeholder="Tipo di evento (es: Festa di Laurea, Compleanno, 18esimo...)"
-          value={formData.tipoEvento}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-        />
-
-        <textarea
-          name="messaggio"
-          placeholder="Descrivi il tuo evento..."
-          rows="3"
-          value={formData.messaggio}
-          onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
-        />
-
-        {/* Privacy checkbox */}
-        <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
-          <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={formData.privacy}
-              onChange={(e) => setFormData({ ...formData, privacy: e.target.checked })}
-              className="mt-0.5 w-4 h-4 text-blue-900 border-2 border-gray-300 rounded focus:ring-blue-900 focus:ring-2 flex-shrink-0"
-            />
-            <span>
-              Accetto il trattamento dei dati personali secondo la Privacy Policy.
-            </span>
-          </label>
-        </div>
-
-        <button
-          type="submit"
-          className="w-full py-4 bg-gradient-to-r from-blue-900 via-blue-800 to-amber-700 text-white font-semibold rounded-xl hover:from-blue-950 hover:to-amber-800 transition-all duration-300 shadow-lg hover:shadow-xl"
-        >
-          Invia Richiesta ✨
-        </button>
-      </form>
-    </div>
-  );
-}
+const btnGold =
+  'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-gold px-7 text-base font-semibold text-ink shadow-lg shadow-gold/20 transition hover:brightness-105';
+const btnGhost =
+  'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/40 px-7 text-base font-semibold text-white transition hover:bg-white/10';
 
 export default function ServiziPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-gray-50">
-        {/* Hero Section */}
-        <section className="relative h-[70vh] bg-gradient-to-r from-[#1A237E] via-[#283593] to-[#1A237E]">
-          <div className="absolute inset-0 bg-black/20"></div>
-          <div className="relative h-full flex flex-col items-center justify-center text-white text-center px-6 z-10">
-            <span className="text-5xl mb-3">🧩</span>
-            <h1 className="text-4xl md:text-6xl font-bold mb-4">
-              I nostri servizi
-            </h1>
-            <p className="text-xl md:text-2xl max-w-3xl opacity-90 mb-6">
-              Scopri come possiamo rendere il tuo evento unico e indimenticabile
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="#servizi-principali"
-                className="bg-white text-indigo-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-all duration-300 hover:scale-105"
-              >
-                Esplora i Servizi
-              </a>
-              <a
-                href="#contatto-rapido"
-                className="border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-indigo-600 transition-all duration-300"
-              >
-                Preventivo Gratuito
-              </a>
-            </div>
-          </div>
-        </section >
-
-        {/* Breadcrumb */}
-        < section className="bg-white border-b border-gray-200" >
-          <div className="max-w-6xl mx-auto px-6 py-4">
-            <nav className="text-sm text-gray-600">
-              <Link href="/" className="hover:text-indigo-600">Home</Link>
-              <span className="mx-2">/</span>
-              <span className="text-gray-900">Servizi</span>
-            </nav>
-          </div>
-        </section >
+      <main className="pt-16 sm:pt-20">
+        <PageHero
+          title="I nostri servizi"
+          current="Servizi"
+          subtitle="Scopri come possiamo rendere il tuo evento unico e indimenticabile."
+          image="/images/foto-audio-luci.jpg"
+          imageAlt=""
+        >
+          <a href="#servizi-principali" className={btnGold}>
+            Esplora i servizi <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </a>
+          <a href="#contatto-rapido" className={btnGhost}>
+            Preventivo gratuito
+          </a>
+        </PageHero>
 
         {/* Intro */}
-        < section className="py-16 bg-white" >
-          <div className="max-w-4xl mx-auto px-6 text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6">
-              Cosa Possiamo Organizzare per Te
+        <section className="bg-white px-4 py-20 sm:px-6 sm:py-24">
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <h2 className="font-display text-4xl font-semibold text-ink sm:text-5xl">
+              Cosa possiamo organizzare per te
             </h2>
-            <p className="text-xl text-gray-600 leading-relaxed">
-              Con oltre 3 anni di esperienza nell&apos;organizzazione eventi, il nostro team
-              di professionisti si dedica a creare esperienze uniche e indimenticabili.
-              Dalla pianificazione alla realizzazione, ci occupiamo di ogni dettaglio
-              per garantire il successo del vostro evento.
+            <p className="mt-6 text-lg leading-relaxed text-slate-700 sm:text-xl">
+              Con oltre 3 anni di esperienza nell&apos;organizzazione eventi, il nostro team si dedica a creare
+              esperienze uniche e indimenticabili. Dalla pianificazione alla realizzazione, ci occupiamo di ogni
+              dettaglio per garantire il successo della tua festa.
             </p>
-          </div>
-        </section >
+          </Reveal>
+        </section>
 
-        {/* Servizi Principali */}
-        < section id="servizi-principali" className="py-20 px-6 bg-gradient-to-br from-gray-50 to-slate-100" >
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6">
-                I Nostri Servizi Principali
+        {/* Servizi principali */}
+        <section id="servizi-principali" className="bg-cream px-4 py-20 sm:px-6 sm:py-28">
+          <div className="mx-auto max-w-7xl">
+            <Reveal className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-deep">Le nostre feste</p>
+              <h2 className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl">
+                Ogni evento è unico. Lasciati ispirare.
               </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Ogni evento è unico. Scopri i nostri servizi specializzati e lasciati ispirare.
-              </p>
-            </div>
+            </Reveal>
 
-            <div className="grid lg:grid-cols-2 gap-8">
-              {services.map((service) => (
-                <div
-                  key={service.id}
-                  className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100 hover:border-gray-200"
-                >
-                  {/* Service Header */}
-                  <div className={`${service.bgColor} p-8`}>
-                    <div className="flex items-start justify-between mb-4">
-                      <div className={`inline-flex p-4 rounded-xl bg-gradient-to-br ${service.gradient} text-white text-3xl`}>
-                        {service.icon}
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm font-medium text-gray-600">A partire dal</div>
-                        <div className={`text-2xl font-bold ${service.textColor}`}>{service.priceRange}</div>
-                      </div>
-                    </div>
-
-                    <h3 className="text-2xl font-bold text-gray-800 mb-2">
-                      {service.title}
-                    </h3>
-                    <p className="text-gray-600 text-lg">
-                      {service.fullDescription}
-                    </p>
-                  </div>
-
-                  {/* Service Features */}
-                  <div className="p-8">
-                    <h4 className="font-semibold text-gray-800 mb-4">Cosa Può Includere:</h4>
-                    <ul className="space-y-2 mb-6">
-                      {service.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-center text-gray-600">
-                          <span className="text-green-500 mr-3">✓</span>
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-
-
-
-                    {/* Action Buttons */}
-                    <div className="flex gap-4">
-                      <Link
-                        href={service.href}
-                        className={`flex-1 text-center bg-gradient-to-r ${service.gradient} text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-all duration-300 hover:scale-105`}
-                      >
-                        Scopri di Più
-                      </Link>
-                      <a
-                        href="#contatto-rapido"
-                        className={`flex-1 text-center border-2 border-gray-300 ${service.textColor} py-3 rounded-lg font-semibold hover:bg-gray-50 transition-all duration-300`}
-                      >
-                        Preventivo
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section >
-
-        {/* Altri Servizi */}
-        < section className="py-20 px-6 bg-white" >
-          <div className="max-w-6xl mx-auto">
-            <h2 className="text-3xl font-bold text-center text-gray-800 mb-12">
-              Ti serve solo un servizio? Scegli quello che ti manca          </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 place-items-center">
-              {otherServices.map((service, idx) => (
-                <div
-                  key={idx}
-                  className="bg-gradient-to-br from-gray-50 to-slate-50 p-6 rounded-xl border border-gray-200 hover:shadow-lg transition-all hover:scale-105 w-full max-w-sm"
-                >
-                  <div className="text-center">
-                    <div className="text-4xl mb-3">{service.icon}</div>
-                    <h3 className="text-lg font-bold text-gray-800 mb-2">{service.title}</h3>
-                    <p className="text-sm text-gray-600 mb-3">{service.description}</p>
-                    <div className="w-full h-40 relative rounded-lg overflow-hidden shadow-md">
+            <div className="mt-12 grid gap-6 lg:grid-cols-3">
+              {services.map((s, i) => (
+                <Reveal key={s.id} delay={i * 90}>
+                  <article id={s.id} className="flex h-full flex-col overflow-hidden rounded-3xl border border-black/5 bg-white">
+                    <div className="relative aspect-[16/10]">
                       <Image
-                        src={service.image}
-                        alt={service.title}
+                        src={s.image}
+                        alt={s.alt}
                         fill
+                        sizes="(min-width: 1024px) 33vw, 100vw"
                         className="object-cover"
                       />
                     </div>
-                  </div>
-                </div>
+                    <div className="flex flex-1 flex-col p-6 sm:p-7">
+                      <h3 className="font-display text-3xl font-semibold text-ink">{s.title}</h3>
+                      <p className="mt-3 leading-relaxed text-slate-700">{s.text}</p>
+                      <h4 className="mt-6 text-sm font-bold uppercase tracking-wider text-gold-deep">
+                        Cosa può includere
+                      </h4>
+                      <ul className="mt-3 space-y-2">
+                        {s.features.map((f) => (
+                          <li key={f} className="flex items-start gap-3 text-slate-700">
+                            <Check className="mt-0.5 h-5 w-5 shrink-0 text-gold-deep" aria-hidden="true" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                      <QuoteButton
+                        tipoEvento={s.tipo}
+                        className="mt-8 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-ink px-6 font-semibold text-white transition hover:bg-ink-soft"
+                      >
+                        Chiedi un preventivo <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                      </QuoteButton>
+                    </div>
+                  </article>
+                </Reveal>
               ))}
             </div>
           </div>
-        </section >
+        </section>
 
-        {/* Quick Contact Form */}
-        < section id="contatto-rapido" className="py-20 px-6 bg-white" >
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6">
-                Richiedi un Preventivo Gratuito
+        {/* Altri servizi */}
+        <section className="bg-white px-4 py-20 sm:px-6 sm:py-28">
+          <div className="mx-auto max-w-7xl">
+            <Reveal className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-deep">Servizi singoli</p>
+              <h2 className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl">
+                Ti serve solo un servizio? Scegli quello che ti manca.
               </h2>
-              <p className="text-xl text-gray-600">
-                Raccontaci la tua idea e ti aiuteremo a realizzarla
-              </p>
-            </div>
+            </Reveal>
 
-            <div className="grid lg:grid-cols-2 gap-12 items-start">
-              <div>
-                <QuickQuoteForm />
-              </div>
-
-              <div className="space-y-6">
-                <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
-                  <h3 className="text-xl font-bold text-gray-800 mb-4">Contattaci Direttamente</h3>
-
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                        <span className="text-green-600">📱</span>
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+              {otherServices.map((s, i) => {
+                const Icon = s.icon;
+                const span = i < 3 ? 'lg:col-span-2' : 'lg:col-span-3';
+                return (
+                  <Reveal key={s.title} delay={(i % 3) * 80} className={span}>
+                    <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-black/5 bg-cream">
+                      <div className="relative aspect-[16/10]">
+                        <Image
+                          src={s.image}
+                          alt={s.alt}
+                          fill
+                          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover"
+                        />
                       </div>
-                      <div>
-                        <div className="font-semibold text-gray-800">WhatsApp</div>
-                        <div className="text-gray-600">+39 327 256 7518</div>
+                      <div className="flex flex-1 flex-col p-6">
+                        <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-ink text-gold">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <h3 className="font-display text-2xl font-semibold text-ink">{s.title}</h3>
+                        <p className="mt-2 leading-relaxed text-slate-700">{s.text}</p>
                       </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                        <span className="text-purple-600">⏰</span>
-                      </div>
-                      <div>
-                        <div className="font-semibold text-gray-800">Orari</div>
-                        <div className="text-gray-600">Lun-Ven 9:00-18:00</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white p-6 rounded-xl">
-                  <h4 className="text-lg font-bold mb-2">Consulenza Gratuita</h4>
-                  <p className="text-sm opacity-90">
-                    Ti offriamo sempre una prima consulenza gratuita per capire le tue esigenze e proporti la soluzione migliore.
-                  </p>
-                </div>
-
-                <div className="text-center">
-                  <a
-                    href="https://wa.me/3272567518?text=Ciao! Vorrei informazioni sui vostri servizi."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-3 bg-green-500 text-white px-8 py-4 rounded-full font-semibold hover:bg-green-600 transition-all duration-300 hover:scale-105"
-                  >
-                    <span>💬</span>
-                    <span>Contattaci su WhatsApp</span>
-                  </a>
-                </div>
-              </div>
+                    </article>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
-        </section >
+        </section>
+
+        <QuoteSection />
       </main>
+      <Footer />
     </>
   );
 }
